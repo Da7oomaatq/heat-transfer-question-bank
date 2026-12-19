@@ -77,8 +77,8 @@
         i.o.map((o, k) => `<button class="opt" data-l="${L[k]}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join('') + `</div>`;
       body += `<div class="ans"><div><div class="ansin"><p class="why"><b class="k">Answer (${i.a}).</b>${i.w}</p></div></div></div>`;
     } else {
-      const [qw, qh] = i.qi;
-      body += `<div class="qimg"><img src="img/${i.id}-q.webp" width="${qw}" height="${qh}" loading="lazy" decoding="async" alt="Problem ${i.n} from the book"></div>`;
+      const [y, h, W, H] = i.sp;
+      body += `<div class="qimg" style="aspect-ratio:${W}/${h}"><img src="ch${i.ch}.webp" style="height:${(H / h * 100).toFixed(4)}%;transform:translateY(${(-y / H * 100).toFixed(4)}%)" loading="lazy" decoding="async" alt="Problem ${i.n} from the book" onerror="this.parentNode.classList.add('missing')"></div>`;
       body += i.a
         ? `<div class="opts letters">` + L.slice(0, i.k).split('').map(l => `<button class="opt" data-l="${l}" aria-label="Option ${l}"><span class="l">${l}</span>(${l})</button>`).join('') + `</div>`
         : `<button class="reveal">Show answer</button>`;

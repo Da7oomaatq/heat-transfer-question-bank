@@ -80,8 +80,12 @@ nav.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 8
 .q i,.opt i,.why i{font-family:var(--serif)}
 .q sub,.q sup,.opt sub,.opt sup,.why sub,.why sup{font-size:.72em;line-height:0}
 .rad{border-top:1px solid currentColor;padding-top:1px;margin-left:1px}
-.qimg{margin:2px -4px 12px;border-radius:8px;overflow:hidden}
-.qimg img{display:block;width:100%;max-width:600px;height:auto;margin:0 auto}
+.qimg{margin:2px 0 12px;border-radius:8px;overflow:hidden}
+.qimg{position:relative;max-width:600px;margin-left:auto!important;margin-right:auto!important}
+.qimg img{position:absolute;left:0;top:0;width:100%;display:block}
+.qimg.missing{aspect-ratio:auto!important;padding:18px;background:var(--soft);color:var(--muted);font-size:13px}
+.qimg.missing img{display:none}
+.qimg.missing::after{content:"Problem image not uploaded yet — see the README."}
 .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.88em;line-height:1.15;margin:0 2px}
 .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
 
