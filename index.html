@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heat Transfer · Question Bank</title>
+<meta name="description" content="Every FE exam problem and concept question from Çengel &amp; Ghajar, Chapters 1–4, 6–8 and 11, with answers and reasons.">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151515" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%23b5562c%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Georgia%22%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Heat Transfer <span>Question Bank</span></h1>
+      <p class="sub">Çengel &amp; Ghajar, 6th ed. · FE problems and concept questions · CHE 300</p>
+    </div>
+    <div class="overall" aria-live="polite">
+      <div class="ring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="track" cx="18" cy="18" r="15.5"/><circle class="bar" id="ringBar" cx="18" cy="18" r="15.5"/></svg><b id="ringPct">0%</b></div>
+      <div class="ovtext"><b id="ovDone">0</b> of <span id="ovTotal">0</span> answered<br><span id="ovRight">0</span> correct</div>
+    </div>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Chapters">
+  <div class="wrap">
+    <div class="chips" id="chips" role="tablist"></div>
+    <div class="controls">
+      <div class="seg" id="seg" role="radiogroup" aria-label="Question type">
+        <span class="seg-ind" aria-hidden="true"></span>
+        <button role="radio" data-v="all" aria-checked="true">All</button>
+        <button role="radio" data-v="C" aria-checked="false">Concept</button>
+        <button role="radio" data-v="FE" aria-checked="false">FE problems</button>
+      </div>
+      <label class="toggle"><input type="checkbox" id="onlyOpen"><span class="sw" aria-hidden="true"></span>Unanswered only</label>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="chhead" id="chhead"></div>
+  <ol class="list" id="list"></ol>
+  <p class="empty" id="empty" hidden>Nothing left here. Turn off “Unanswered only” or reset the chapter.</p>
+</main>
+
+<footer class="wrap foot">
+  Tap an option to check it. Your progress is saved in this browser only.
+</footer>
+
+<script>window.QB={titles:{"1": "Introduction and Basic Concepts", "2": "Heat Conduction Equation", "3": "Steady Heat Conduction", "4": "Transient Heat Conduction", "6": "Fundamentals of Convection", "7": "External Forced Convection", "8": "Internal Forced Convection", "11": "Heat Exchangers"},items:[]}</script>
+<script src="data-1.js"></script>
+<script src="data-2.js"></script>
+<script src="data-3.js"></script>
+<script src="data-4.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
