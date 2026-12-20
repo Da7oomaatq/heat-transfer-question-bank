@@ -5,31 +5,33 @@
   const $ = (s, r = document) => r.querySelector(s);
   const byId = {}; items.forEach(i => { byId[i.id] = i; });
 
-  /* section tabs, in study order */
+  /* sections, grouped by exam half and by where the questions came from */
   const TABS = [
-    { v: 'M', label: 'MCQ', group: 'Closed book' },
-    { v: 'F', label: 'Fill in the blank' },
-    { v: 'K', label: 'Short calc' },
-    { v: 'T', label: 'Theory' },
-    { v: 'C', label: 'Book concepts' },
-    { v: 'FE', label: 'FE problems' },
-    { v: 'P', label: 'Suggested', group: 'Open book' },
-    { v: 'W', label: 'Study pack' },
+    { v: 'C', label: 'Book concepts', src: 'Book Question Set PDF', book: 'closed', group: 'Your question set' },
+    { v: 'FE', label: 'FE problems', src: 'Book Question Set PDF', book: 'closed', group: 'Your question set' },
+    { v: 'M', label: 'MCQ', src: 'Chapter booklet PDF', book: 'closed', group: 'From the PDFs' },
+    { v: 'MP', label: 'MCQ (new)', src: 'Final Study Pack PDF', book: 'closed', group: 'From the PDFs' },
+    { v: 'F', label: 'Fill in the blank', src: 'Final Study Pack PDF', book: 'closed', group: 'From the PDFs' },
+    { v: 'K', label: 'Short calc', src: 'Final Study Pack PDF + extra', book: 'closed', group: 'From the PDFs' },
+    { v: 'T', label: 'Theory', src: 'Chapter booklet PDF', book: 'closed', group: 'From the PDFs' },
+    { v: 'P', label: 'Suggested problems', src: 'Doctor\'s practice list (6th ed.)', book: 'open', group: 'Assigned in the slides' },
+    { v: 'W', label: 'Study pack problems', src: 'Final Study Pack PDF', book: 'open', group: 'From the PDFs' },
   ];
-  const KIND = { M: 'Multiple choice', F: 'Fill in the blank', K: 'Short calculation', T: 'Theory', C: 'Book concept', FE: 'FE exam problem', P: 'Suggested problem', W: 'Study-pack problem' };
-  const TAGS = { doc: ['Doctor said it', 'hot'], past: ['From past exams', 'hot'], guess: ['Practice twin', ''], pack: ['Study pack', ''], booklet: ['Booklet', ''], new: ['New', ''] };
+  const tabOf = v => TABS.find(x => x.v === v);
+  const KIND = { M: 'Multiple choice', MP: 'Multiple choice', F: 'Fill in the blank', K: 'Short calculation', T: 'Theory', C: 'Book concept', FE: 'FE exam problem', P: 'Suggested problem', W: 'Study-pack problem' };
+  const TAGS = { doc: ['Doctor said it', 'hot'], past: ['From past exams', 'hot'], guess: ['Practice twin', ''], pack: ['Study pack', ''], booklet: ['Booklet', ''], new: ['Extra', ''] };
 
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
 
-  const state = { view: 'guide', ch: 1, t: 'M', open: false, q: null };
+  const state = { view: 'guide', ch: 1, t: 'C', open: false, q: null };
   function readHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     if (!p.has('ch')) { state.view = 'guide'; state.q = null; return; }
     state.view = 'ch';
     state.ch = CHS.includes(+p.get('ch')) ? +p.get('ch') : 1;
-    state.t = TABS.some(x => x.v === p.get('t')) ? p.get('t') : 'M';
+    state.t = tabOf(p.get('t')) ? p.get('t') : (p.get('t') === 'open' ? 'P' : 'C');
     state.q = p.get('q');
   }
   readHash();
@@ -59,28 +61,50 @@
     chipsEl.appendChild(b);
   });
 
-  /* ---------- section tabs ---------- */
-  const seg = $('#seg');
-  seg.innerHTML = '<span class="seg-ind" aria-hidden="true"></span>' + TABS.map(x =>
-    (x.group ? `<span class="grp">${x.group}</span>` : '') +
-    `<button role="radio" data-v="${x.v}" aria-checked="false">${x.label}<small></small></button>`).join('');
-  const ind = $('.seg-ind', seg);
-  function placeInd(smooth) {
-    const b = seg.querySelector('[aria-checked="true"]');
-    if (!b) return;
-    if (!smooth) { ind.style.transition = 'none'; }
-    ind.style.width = b.offsetWidth + 'px';
-    ind.style.transform = `translateX(${b.offsetLeft}px)`;
-    if (!smooth) { ind.offsetWidth; ind.style.transition = ''; }
-    const l = b.offsetLeft - seg.scrollLeft, r = l + b.offsetWidth;
-    if (l < 8 || r > seg.clientWidth - 8) seg.scrollTo({ left: b.offsetLeft - seg.clientWidth / 2 + b.offsetWidth / 2, behavior: smooth ? 'smooth' : 'auto' });
+  /* ---------- chip slider (a real scrollbar under the chips) ---------- */
+  const rail = $('#rail'), thumb = $('#thumb');
+  function placeThumb() {
+    const sw = chipsEl.scrollWidth, cw = chipsEl.clientWidth, rw = rail.clientWidth;
+    rail.hidden = sw <= cw + 2;
+    const w = Math.max(36, rw * cw / sw);
+    const x = (rw - w) * (chipsEl.scrollLeft / Math.max(1, sw - cw));
+    thumb.style.width = w + 'px';
+    thumb.style.transform = `translateX(${x}px)`;
   }
-  seg.addEventListener('click', e => {
+  chipsEl.addEventListener('scroll', placeThumb, { passive: true });
+  let drag = null;
+  rail.addEventListener('pointerdown', e => {
+    const r = rail.getBoundingClientRect(), tw = thumb.offsetWidth;
+    const tx = new DOMMatrixReadOnly(getComputedStyle(thumb).transform).m41;
+    const onThumb = e.clientX - r.left >= tx && e.clientX - r.left <= tx + tw;
+    drag = { x: e.clientX, start: onThumb ? tx : e.clientX - r.left - tw / 2 };
+    rail.setPointerCapture(e.pointerId);
+    rail.classList.add('active');
+    moveTo(drag.start);
+  });
+  rail.addEventListener('pointermove', e => { if (drag) moveTo(drag.start + e.clientX - drag.x); });
+  const endDrag = () => { drag = null; rail.classList.remove('active'); };
+  rail.addEventListener('pointerup', endDrag);
+  rail.addEventListener('pointercancel', endDrag);
+  function moveTo(x) {
+    const rw = rail.clientWidth, tw = thumb.offsetWidth;
+    const f = Math.min(1, Math.max(0, x / Math.max(1, rw - tw)));
+    chipsEl.scrollLeft = f * (chipsEl.scrollWidth - chipsEl.clientWidth);
+  }
+  window.addEventListener('resize', placeThumb);
+
+  /* ---------- closed book / open book switch ---------- */
+  const bookEl = $('#book');
+  bookEl.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    const cur = tabOf(state.t).book;
+    if (b.dataset.b === cur) { $('#sections').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    go({ view: 'ch', t: b.dataset.b === 'open' ? 'P' : 'C', q: null });
+  });
+  $('#sections').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
     go({ view: 'ch', t: b.dataset.v, q: null }, true);
   });
-  $('#onlyOpen').addEventListener('change', e => { state.open = e.target.checked; render(); });
-  window.addEventListener('resize', () => placeInd(false));
 
   function updateStats() {
     const done = items.filter(isDone).length;
@@ -95,12 +119,18 @@
       b.querySelector('small').textContent = `${list.filter(isDone).length}/${list.length}`;
       b.setAttribute('aria-selected', state.view === 'ch' && +b.dataset.ch === state.ch);
     });
-    seg.querySelectorAll('button').forEach(b => {
-      const list = byCh(state.ch).filter(i => i.t === b.dataset.v);
-      b.querySelector('small').textContent = list.length;
-      b.hidden = list.length === 0;
+    bookEl.querySelectorAll('button').forEach(b => {
+      const list = byCh(state.ch).filter(i => tabOf(i.t) && tabOf(i.t).book === b.dataset.b);
+      b.querySelector('small').textContent = `${list.filter(isDone).length}/${list.length} done`;
+      b.setAttribute('aria-selected', state.view === 'ch' && tabOf(state.t).book === b.dataset.b);
     });
-    const m = $('#chhead .meta');
+    document.querySelectorAll('#sections button[data-v]').forEach(b => {
+      const list = byCh(state.ch).filter(i => i.t === b.dataset.v);
+      const d = list.filter(isDone).length;
+      b.querySelector('.cnt').textContent = d ? `${d}/${list.length}` : list.length;
+      b.querySelector('.bar i').style.transform = `scaleX(${list.length ? d / list.length : 0})`;
+    });
+    const m = $('#listbar .meta');
     if (m && state.view === 'ch') {
       const list = byCh(state.ch).filter(i => i.t === state.t);
       m.firstChild.textContent = `${list.filter(isDone).length}/${list.length} done · `;
@@ -115,9 +145,9 @@
 
   function cardHTML(i, k) {
     let num = i.n, body = '';
-    if (['M', 'F', 'K', 'T'].includes(i.t)) num = String(k + 1);
+    if (['M', 'MP', 'F', 'K', 'T'].includes(i.t)) num = String(k + 1);
     const head = `<div class="cardtop"><span class="num">${num}</span><span class="kind">${KIND[i.t]}</span>${tagHTML(i)}<span class="state"></span></div>`;
-    if (i.t === 'C' || i.t === 'M') {
+    if (i.t === 'C' || i.t === 'M' || i.t === 'MP') {
       body += `<p class="q">${i.q}</p><div class="opts">` +
         i.o.map((o, n) => `<button class="opt" data-l="${L[n]}"><span class="l">${L[n]}</span><span>${o}</span></button>`).join('') + `</div>`;
       body += panel(`<p class="why"><b class="k">Answer (${i.a}).</b>${i.w}</p>`);
@@ -207,28 +237,50 @@
   window.addEventListener('popstate', () => { readHash(); render(true); });
   window.addEventListener('hashchange', () => { readHash(); render(true); });
 
+  function sectionsHTML(c, book) {
+    let html = '', group = null;
+    TABS.filter(x => x.book === book).forEach(x => {
+      const n = byCh(c).filter(i => i.t === x.v).length;
+      if (!n) return;
+      if (x.group !== group) {
+        if (group !== null) html += '</div>';
+        html += `<p class="sg">${x.group}</p><div class="tiles">`;
+        group = x.group;
+      }
+      html += `<button data-v="${x.v}" aria-pressed="${x.v === state.t}"><b>${x.label}</b><span class="cnt"></span><em>${x.src}</em><span class="bar"><i></i></span></button>`;
+    });
+    return html + (group !== null ? '</div>' : '');
+  }
+
   function render(scrollTop) {
     document.body.classList.toggle('isguide', state.view === 'guide');
-    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', x.dataset.v === state.t));
     if (state.view === 'guide') {
       document.documentElement.style.setProperty('--cc', 'var(--acc)');
       $('#chhead').innerHTML = '';
+      $('#sections').innerHTML = '';
+      $('#listbar').innerHTML = '';
       listEl.innerHTML = '';
       $('#empty').hidden = true;
-      $('#guide').innerHTML = guideHTML();
-      typeset($('#guide'));
+      $('#gbox').innerHTML = guideHTML();
+      typeset($('#gbox'));
       updateStats();
+      requestAnimationFrame(placeThumb);
       if (scrollTop) window.scrollTo({ top: 0 });
       return;
     }
-    $('#guide').innerHTML = '';
+    $('#gbox').innerHTML = '';
     const c = state.ch;
+    const tab = tabOf(state.t);
     document.documentElement.style.setProperty('--cc', `var(--c${c})`);
     let list = byCh(c).filter(i => i.t === state.t);
     const total = list.length;
     if (state.open) list = list.filter(i => !isDone(i));
-    const tab = TABS.find(x => x.v === state.t);
-    $('#chhead').innerHTML = `<h2>Ch ${c} · ${titles[c]}</h2><span class="meta"><span></span><button class="linkbtn" id="resetCh">Reset ${tab.label.toLowerCase()}</button></span>`;
+    $('#chhead').innerHTML = `<h2>Ch ${c} · ${titles[c]}</h2><span class="half">${tab.book === 'open' ? 'Open book' : 'Closed book'}</span>`;
+    $('#sections').innerHTML = sectionsHTML(c, tab.book);
+    $('#listbar').innerHTML = `<div class="lt"><b>${tab.label}</b><span>from ${tab.src}</span></div>
+      <div class="lc"><label class="toggle"><input type="checkbox" id="onlyOpen"${state.open ? ' checked' : ''}><span class="sw" aria-hidden="true"></span>Unanswered only</label>
+      <span class="meta"><span></span><button class="linkbtn" id="resetCh">Reset</button></span></div>`;
+    $('#onlyOpen').addEventListener('change', e => { state.open = e.target.checked; render(); });
     $('#resetCh').addEventListener('click', () => {
       byCh(c).filter(i => i.t === state.t).forEach(i => delete saved[i.id]); persist(); render();
     });
@@ -247,9 +299,9 @@
     typeset(listEl);
     $('#empty').hidden = list.length > 0 || total === 0;
     updateStats();
-    requestAnimationFrame(() => placeInd(false));
     const chip = chipsEl.querySelector(`[data-ch="${c}"]`);
-    if (chip) chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (chip) chipsEl.scrollTo({ left: chip.offsetLeft - chipsEl.clientWidth / 2 + chip.offsetWidth / 2 });
+    requestAnimationFrame(placeThumb);
     if (state.q && byId[state.q]) {
       const el = document.getElementById(state.q);
       if (el) {
@@ -262,5 +314,5 @@
 
   if (!location.hash) history.replaceState(null, '', '#guide');
   render(false);
-  window.addEventListener('load', () => { typeset(document.querySelector('main')); placeInd(false); });
+  window.addEventListener('load', () => { typeset(document.querySelector('main')); placeThumb(); });
 })();

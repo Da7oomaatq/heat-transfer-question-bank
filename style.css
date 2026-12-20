@@ -47,9 +47,7 @@ nav.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 8
 .chip small{color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
 .chip[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip[aria-selected="true"] small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
-.controls{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:10px;flex-wrap:wrap}
-.controls .seg{flex:1 1 100%}
-body.isguide .controls{display:none}
+
 .seg{position:relative;display:flex;align-items:center;gap:0;background:var(--soft);border-radius:10px;padding:3px;overflow-x:auto;scrollbar-width:none;max-width:100%;overscroll-behavior-x:contain}
 .seg::-webkit-scrollbar{display:none}
 .seg .grp{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 6px 0 8px;opacity:.8}
@@ -73,7 +71,7 @@ body.isguide .controls{display:none}
 
 /* cards */
 .list{list-style:none;margin:0;padding:0 0 24px;display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;scroll-margin-top:196px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;scroll-margin-top:150px}
 .card.enter{animation:rise 300ms var(--ease-out) both}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .cardtop{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -180,7 +178,7 @@ body.isguide .controls{display:none}
 @keyframes flash{0%,30%{box-shadow:0 0 0 3px color-mix(in srgb,var(--cc) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 
 /* guide */
-#guide:empty{display:none}
+#gbox:empty{display:none}
 .g-hero{margin:22px 0 8px}
 .g-kicker{margin:0 0 4px;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
 .g-hero h2{margin:0 0 8px;font:600 24px/1.2 var(--serif)}
@@ -224,3 +222,52 @@ a.ql{font-weight:600;white-space:nowrap}
 }
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none}.m:active,.g-ch nav a:active{transform:none}}
 @media (max-width:520px){.g-split{grid-template-columns:1fr}.g-hero h2{font-size:21px}.steps,.fx ul{font-size:14.5px}}
+
+/* chip slider */
+.chip{padding:6px 11px 6px 9px}
+.rail{position:relative;height:14px;margin:6px 2px 0;cursor:pointer;touch-action:none}
+.rail::before{content:"";position:absolute;left:0;right:0;top:5px;height:4px;border-radius:2px;background:var(--line)}
+.thumb{position:absolute;left:0;top:3px;height:8px;border-radius:4px;background:var(--cc,var(--acc));opacity:.8;transition:height 160ms var(--ease-out),top 160ms var(--ease-out),opacity 160ms ease}
+.rail.active .thumb{top:1px;height:12px;opacity:1}
+.rail[hidden]{display:none}
+
+/* closed / open book switch */
+.book{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+body.isguide .book{display:none}
+.book button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;text-align:left;display:grid;gap:1px;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 160ms ease,border-color 160ms ease,color 160ms ease}
+.book button b{font:600 14.5px/1.25 var(--sans)}
+.book button small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.book button[data-b="closed"]{--bc:var(--c6)}
+.book button[data-b="open"]{--bc:var(--c11)}
+.book button[aria-selected="true"]{background:var(--bc);border-color:var(--bc);color:#fff}
+.book button[aria-selected="true"] small{color:rgba(255,255,255,.8)}
+.book button:active{transform:scale(.97)}
+
+/* chapter head + section tiles */
+.chhead .half{font:600 12px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.sections:empty,.listbar:empty{display:none}
+.sg{margin:14px 0 6px;font:600 11.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sg:first-child{margin-top:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.tiles button{position:relative;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px 12px;cursor:pointer;overflow:hidden;transition:transform 160ms var(--ease-out),border-color 160ms ease,background-color 160ms ease}
+.tiles button b{font:600 14.5px/1.25 var(--sans)}
+.tiles button .cnt{font:600 12px/1 var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.tiles button em{grid-column:1/-1;font:italic 400 12px/1.35 var(--sans);color:var(--muted)}
+.tiles button .bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.tiles button .bar i{display:block;height:100%;background:var(--cc);transform-origin:left;transform:scaleX(0);transition:transform 300ms var(--ease-out)}
+.tiles button[aria-pressed="true"]{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 9%,var(--card));box-shadow:inset 0 0 0 1px var(--cc)}
+.tiles button[aria-pressed="true"] b{color:var(--cc)}
+.tiles button:active{transform:scale(.97)}
+.listbar{margin:16px 0 10px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
+.listbar .lt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.listbar .lt b{font:600 18px/1.2 var(--serif);color:var(--cc)}
+.listbar .lt span{font-size:12.5px;color:var(--muted)}
+.listbar .lc{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.listbar .meta{font-size:13px;color:var(--muted);white-space:nowrap}
+.chhead{margin:18px 0 8px}
+@media (hover:hover) and (pointer:fine){
+  .tiles button:hover,.book button:hover{border-color:color-mix(in srgb,var(--ink) 28%,var(--line))}
+  .book button[aria-selected="true"]:hover{border-color:var(--bc)}
+}
+@media (prefers-reduced-motion:reduce){.tiles button:active,.book button:active{transform:none}.thumb,.tiles button .bar i{transition:none}}
+@media (max-width:380px){.tiles{grid-template-columns:1fr 1fr}.tiles button b{font-size:13.5px}}

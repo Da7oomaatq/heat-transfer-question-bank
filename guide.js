@@ -27,7 +27,7 @@ window.GUIDE = (L, S, ctx) => {
     <li><b>Same exchanger, but U is hidden</b>: build h<sub>i</sub> (Ch 8) and h<sub>o</sub> (Ch 7), then U.<br>${L('w-a4', 'A4')} · ${L('w-slides-ex-11-1', 'Ex 11-1')} · ${L('w-5th-11-119', '5th 11-119')} · ${L('s-full-system', 'Full-system rehearsal')}</li>
     <li><b>Size known, outlets unknown</b>: ε-NTU.<br>${L('w-a4b', 'A4b')} · ${L('s-11-100', '11-100')} · ${L('s-11-110', '11-110')} · ${L('w-5th-11-100', 'two shells')}</li>
     <li><b>Fouling</b>: find U now, then R<sub>f</sub>.<br>${L('w-5th-11-60', '5th 11-60')} · ${L('w-slides-ex-11-2', 'Ex 11-2')} · ${L('w-slides-ex-11-5', 'Ex 11-5')}</li>
-    <li><b>“How many tubes or passes?”</b> by ε-NTU.<br>${L('w-ex-11-10-11-11', 'Ex 11-10 and 11-11')} · ${L('s-11-60', '11-60 (length for a limit)')} · ${L('s-11-71', '11-71 (F factor)')}</li>
+    <li><b>“How many tubes or passes?”</b> by ε-NTU.<br>${L('s-ex-11-10', 'Ex 11-10')} · ${L('s-ex-11-11', 'Ex 11-11')} · ${L('s-11-60', '11-60 (length for a limit)')} · ${L('s-11-71', '11-71 (F factor)')}</li>
     <li><b>Limits and quick concepts</b>: Q̇<sub>max</sub>, C<sub>min</sub>, condensers.<br>${L('s-11-119', '11-119')} · ${L('w-slides-ex-11-7', 'Ex 11-7')} · ${L('w-slides-ex-11-3', 'Ex 11-3')} · ${L('s-11-91c', '11-91C')}</li>
     <li><b>Pipe flow chain (Ch 8)</b>: Re → Nu → h → T<sub>e</sub> → L → ΔP.<br>${L('w-slides-ex-8-1', 'Ex 8-1')} · ${L('w-slides-ex-8-3', 'Ex 8-3')} · ${L('w-slides-ex-8-5-8-6', 'Ex 8-5/8-6')} · ${L('w-textbook-ex-8-7', 'Ex 8-7')} · ${L('s-8-23', '8-23')} · ${L('s-8-70', '8-70')} · ${L('s-8-92e', '8-92E')}</li>
     <li><b>Outside h (Ch 7)</b>: cylinder, plate, tube bank.<br>${L('w-slides-ex-7-5', 'Ex 7-5')} · ${L('w-slides-ex-7-7', 'Ex 7-7')} · ${L('w-major-2-q2', 'Major 2 Q2')} · ${L('w-major-2-q4', 'Major 2 Q4')} · ${L('s-7-84', '7-84')}</li>
@@ -54,7 +54,7 @@ window.GUIDE = (L, S, ctx) => {
 <section class="g-sec">
   <h3>Plan for the next two days</h3>
   <ol class="plan">
-    <li><b>Tonight · open-book core.</b> A2 → A4 → A4b → 11-100 → 11-110 → Ex 11-10/11-11. Write each solution before opening it.</li>
+    <li><b>Tonight · open-book core.</b> A2 → A4 → A4b → 11-100 → 11-110 → Ex 11-10 → Ex 11-11. Write each solution before opening it.</li>
     <li><b>Tomorrow morning · the "earlier chapters" link.</b> Ex 8-1, 8-3, 8-5/8-6, 8-7, then Ex 7-5, 7-7 and the full-system rehearsal.</li>
     <li><b>Tomorrow afternoon · closed-book sprint.</b> Per chapter: Short calc and Blanks (10 min), then MCQ with “Unanswered only” on.</li>
     <li><b>Tomorrow evening · weak spots.</b> Redo everything you marked “Missed it” or got wrong. Theory questions for Ch 4, 6 and 11. Check your formula sheet against the problems you solved.</li>
@@ -89,6 +89,6 @@ window.GUIDE = (L, S, ctx) => {
   <h3>Everything in the bank</h3>
   <p class="g-note">Numbers are links. They fill in as you go: done / total.</p>
   ${table}
-  <p class="g-note"><b>Booklet</b> = our chapter booklets. <b>Study pack</b> = the group's study pack (30 of its MCQs were new; the 55 repeats were left out). <b>From past exams</b> = based on the quiz or Major 2. Your progress is saved in this browser only.</p>
+  <p class="g-note"><b>Book Question Set PDF</b> = your book concepts and FE problems. <b>Chapter booklet PDF</b> = our booklets. <b>Final Study Pack PDF</b> = the group's pack (only its 30 new MCQs are in “MCQ (new)”; the 55 repeats were left out). <b>From past exams</b> = based on the quiz or Major 2. Your progress is saved in this browser only.</p>
 </section>`;
 };
